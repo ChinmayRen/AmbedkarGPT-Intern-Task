@@ -9,6 +9,7 @@ This project is a command-line Q&A system that answers questions based on a prov
 - Creates embeddings using HuggingFace sentence-transformers.
 - Stores the embeddings in a ChromaDB vector store.
 - Uses Ollama with the gemma3:4b-it-qat model to generate answers based on retrieved context.
+- Due to VRAM constrainst Mistral 7B was not functional on local device.
 
 ## Setup and Installation
 
@@ -53,6 +54,12 @@ Download the gemma3:4b-it-qat model using Ollama.
 ```bash
 ollama pull gemma3:4b-it-qat
 ```
+
+If mistral 7B needs to be used
+```bash
+ollama pull mistral
+```
+and replace the model when loading LLM using Ollama().
 
 ## How to Run
 
