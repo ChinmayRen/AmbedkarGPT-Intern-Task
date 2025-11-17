@@ -1,7 +1,7 @@
 import os
 from dotenv import load_dotenv
 from langchain_community.document_loaders import DirectoryLoader, PyPDFLoader, TextLoader
-from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_experimental.text_splitter import SemanticChunker
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_community.vectorstores import Chroma
 from langchain_classic.chains import RetrievalQA
@@ -34,9 +34,9 @@ def create_vector_store():
         loader = DirectoryLoader(DATA_DIR, glob=f"**/{SPEECH_FILE}", loader_cls=TextLoader)
         
         documents = loader.load()
-        text_splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
-        texts = text_splitter.split_documents(documents)
         embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
+        text_splitter = SemanticChunker(embeddings)
+        texts = text_splitter.split_documents(documents)
         db = Chroma.from_documents(texts, embeddings, persist_directory=DB_DIR)
         print(f"Vector store created and saved to {DB_DIR}")
     else:
@@ -75,6 +75,6 @@ if __name__ == "__main__":
         print("\nAnswer:")
         print(result["result"])
         
-        print("\nSource Documents:")
-        for doc in result["source_documents"]:
-            print(f"- {doc.metadata.get('source', 'Unknown')}")
+        # print("\nSource Documents:")
+        # for doc in result["source_documents"]:
+        #     print(f"- {doc.metadata.get('source', 'Unknown')}")
